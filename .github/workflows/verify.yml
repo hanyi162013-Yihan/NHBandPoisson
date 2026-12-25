@@ -1,0 +1,59 @@
+name: Verify NHBandPoisson
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_build:
+        description: Build all five libraries and run the Lean audits
+        type: boolean
+        default: false
+      runner:
+        description: Runner label for the full build
+        type: string
+        default: ubuntu-latest
+
+permissions:
+  contents: read
+
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check package pins, import coverage and path spelling
+        run: python3 scripts/check_sources.py
+      - name: Verify bundled sources
+        working-directory: circular-law/dependencies
+        run: sha256sum --quiet -c SOURCES.sha256
+      - name: Check Bash syntax
+        run: |
+          for file in scripts/*.sh circular-law/check.sh; do
+            bash -n "$file"
+          done
+
+  lean:
+    if: github.event_name == 'workflow_dispatch' && inputs.full_build
+    needs: sources
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned Lean toolchain and Mathlib cache
+        uses: leanprover/lean-action@f061402b660e0c34644504b324e830f2991d4865 # v1.6.1
+        with:
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-github-cache: "false"
+          use-mathlib-cache: "true"
+      - name: Build and audit
+        run: bash scripts/verify.sh
+      - name: Replay the Definition 1.9 modules
+        run: bash scripts/replay_definition19.sh

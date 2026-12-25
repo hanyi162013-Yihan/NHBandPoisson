@@ -1,0 +1,20 @@
+# Lake packages and build products
+.lake/
+*.olean
+*.olean.*
+*.ilean
+*.trace
+*.log
+
+# Editor and operating system state
+.DS_Store
+.idea/
+.vscode/
+*~
+
+# Local Python environments
+__pycache__/
+.venv/
+
+# Transcripts from the verification example
+/local-reports/

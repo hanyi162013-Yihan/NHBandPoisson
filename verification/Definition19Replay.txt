@@ -1,0 +1,16 @@
+replaying ExpandedDefinition19
+replaying NHBandPoisson.Definition19SourceBridge
+replaying NHBandPoisson.Definition19Source
+replaying NHBandPoisson.Definition19Metric
+replaying NHBandPoisson.Definition19Integrand
+replaying NHBandPoisson.Definition19HeatGenerator
+replaying NHBandPoisson.Definition19HeatGaussian
+replaying NHBandPoisson.Definition19HeatChart
+replaying NHBandPoisson.Definition19Heat
+replaying NHBandPoisson.Definition19Fubini
+replaying NHBandPoisson.Definition19Determinant
+replaying NHBandPoisson.Definition19Correspondence
+replaying NHBandPoisson.Definition19Constants
+replaying NHBandPoisson.Definition19AngularPath
+replaying NHBandPoisson.Definition19Angular
+Lean kernel replay exit 0

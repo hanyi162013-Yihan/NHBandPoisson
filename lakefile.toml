@@ -1,0 +1,28 @@
+name = "nh_band_poisson"
+version = "1.0.0"
+defaultTargets = ["NHBandPoisson", "CircularLawProof", "BernoulliLinearAlgebra", "EllipticLaw", "PeriodicBands"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "NHBandPoisson"
+
+[[lean_lib]]
+name = "PeriodicBands"
+srcDir = "circular-law/dependencies"
+
+[[lean_lib]]
+name = "EllipticLaw"
+srcDir = "circular-law/dependencies"
+
+[[lean_lib]]
+name = "BernoulliLinearAlgebra"
+srcDir = "circular-law/dependencies"
+
+[[lean_lib]]
+name = "CircularLawProof"
+srcDir = "circular-law"
+roots = ["ExpandedDefinition19", "GaussianDiffusePotential", "ExpandedPhysicalLimit", "ExpandedMovingSite", "ExpandedMovingLaplace", "ExpandedMovingLaplaceTransfer", "ExpandedMovingLaplaceError", "ExpandedMovingCounts", "ExpandedMovingTransport", "ExpandedMovingLift", "ExpandedMovingProcess", "ExpandedPartitionSite", "ExpandedBorelSite", "ExpandedBorelCounts", "ExpandedPhysicalWindows", "ExpandedPhysicalWindowsDisk", "ExpandedRegionReadout", "ExpandedBorelLaplace", "ExpandedBorelLaplaceTransfer", "ExpandedBorelLaplaceError", "ExpandedBorelLaplaceApprox", "ExpandedBorelTransport", "ExpandedPartitionWindows", "ExpandedPartitionPoisson", "ExpandedPartitionLaplace", "ExpandedPartitionCounts", "ExpandedPartitionMatching", "ExpandedPartitionHits", "ExpandedPaper", "ExpandedPoisson", "PoissonSiteLimit", "ExpandedCrossover", "ExpandedCriticalDensity", "PoissonSectionSix", "PoissonUniform", "PoissonInterpolation", "PoissonCountContinuity", "PoissonRectangles", "PoissonFullRange", "PoissonTableBounds", "PoissonColumnTails", "PoissonColumnLaws", "PoissonThreeColumns", "PoissonPrefactorTheorems", "PoissonDirectionalTheorems", "PoissonTypicalTheorems", "PoissonPathRatioTheorems", "PoissonRatioTheorems", "PoissonLemmaSeven", "PoissonMomentTheorems", "PoissonLogTheorems", "PoissonDerivativeTheorems", "ColumnDensityTheorems", "CrossoverCountUniform", "CrossoverCountBulkFinite", "CrossoverCountBulkMean", "CrossoverCountFiniteTime", "PoissonColumnReduction", "PoissonColumnTheorems", "PoissonExpandedCounts", "CrossoverPoissonCountEndpoint", "CrossoverCountInterpolation", "CrossoverFiniteTimeInterpolation", "PoissonExpanded", "ReferenceRingCircularLaw", "ReferenceRingRadialTail", "CrossoverCenterIntensityCalibration", "CrossoverCenterPalmJensen", "CrossoverCenterLargeDisks", "CrossoverCenterDiskFactorialMoments", "CrossoverBulkDiskMoments", "CrossoverBulkDiskCalibration", "CrossoverBulkWindowLimit", "CrossoverBulkMovingWindow", "PoissonWithCircularLower", "PoissonAtOrigin", "PropositionFourSix", "CrossoverArcAbsoluteCalibration", "CrossoverArcPhysicalEndpoints", "CrossoverArcSpatialCalibration", "CrossoverArcWindowCircleCalibration", "CrossoverArcCalibratedWindowPair", "CrossoverArcWindowMassLimit", "CrossoverArcRotatedWindowLimit", "CrossoverArcShortWindowDiscard", "CrossoverArcLogarithmicPairLimit", "CrossoverArcScaledRootMass", "CrossoverArcDiskVariance", "CrossoverArcPoissonDiskRate", "CrossoverArcPoissonIntensityMoments", "CrossoverArcPoissonCombinedIntensity", "CrossoverArcPoissonTransportIntensity", "CrossoverArcPoissonTransport", "CrossoverArcPathTestCalibration", "CrossoverArcPalmLocationCalibration", "CrossoverArcPoissonBalancedTransport", "CrossoverArcMarkedPalmCalibration", "CrossoverArcMarkedSeparationCalibration", "CrossoverArcRestrictionMarkedBounds", "CrossoverArcRectangleRestriction", "CrossoverArcStepMarkRestriction", "CrossoverArcPartitionCoreRestriction", "CrossoverArcClosedCoreRestriction", "CrossoverArcRectangleTraceMass", "CrossoverArcRimCalibration", "CrossoverArcRimTrace", "CrossoverArcPoissonRestriction", "CrossoverArcPoissonShiftedFullRingEndpoint", "CrossoverArcPoissonEndpointWeakReturn"]

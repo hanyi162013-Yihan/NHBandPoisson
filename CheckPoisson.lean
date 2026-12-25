@@ -1,0 +1,335 @@
+import Lean.Util.CollectAxioms
+import PoissonFullRange
+import PoissonSectionSix
+import ExpandedPoisson
+import ExpandedPartitionPoisson
+import NHBandPoisson.PoissonPrefactorSharp
+import NHBandPoisson.PoissonRatioSharpMean
+import NHBandPoisson.PoissonRatioSharpLowerTail
+import NHBandPoisson.PoissonRatioSharpTail
+import NHBandPoisson.PoissonColumnSharp
+import NHBandPoisson.PoissonColumnSharpRatio
+import NHBandPoisson.PoissonDirectionFixedBoth
+import NHBandPoisson.PoissonColumnFixedEndpoint
+import ExpandedPartitionSite
+import ExpandedMovingSite
+import ExpandedMovingCounts
+import ExpandedPhysicalLimit
+import NHBandPoisson.PoissonColumnAllEvaluation
+import NHBandPoisson.PoissonColumnArcDecay
+import NHBandPoisson.PoissonColumnArcOrdinary
+import NHBandPoisson.PoissonColumnFixedEvaluation
+import NHBandPoisson.PoissonColumnEndExcess
+import NHBandPoisson.ExpandedDensityRate
+import NHBandPoisson.ExpandedPhase
+import NHBandPoisson.ExpandedPathLocalization
+import NHBandPoisson.PoissonColumnSourceUnit
+import NHBandPoisson.PoissonRatioDeviation
+import NHBandPoisson.ExpandedPoissonSeven
+import NHBandPoisson.PoissonColumnSource
+import NHBandPoisson.PoissonColumnWindow
+import NHBandPoisson.ExpandedPoissonDerivative
+import NHBandPoisson.ExpandedPoissonTransfer
+import NHBandPoisson.RevisedCoreShiftEndpoint
+import NHBandPoisson.RevisedCoreBlockEndpoint
+import NHBandPoisson.PoissonDirectionConditional
+import NHBandPoisson.RevisedCoreWrappedComparison
+import NHBandPoisson.PoissonRatioBranchAll
+import NHBandPoisson.RevisedCoreMeanEvaluation
+import NHBandPoisson.PoissonDirectionRingLongExterior
+import PoissonUniform
+import NHBandPoisson.PoissonPrefactorUnscaled
+import NHBandPoisson.PoissonDirectionRingLongEnergy
+import PoissonInterpolation
+import PoissonRectangles
+import NHBandPoisson.PoissonRatioAll
+import NHBandPoisson.PoissonDirectionOpenC1
+import NHBandPoisson.PoissonDirectionOpenEigenline
+import NHBandPoisson.PoissonDirectionOpenShare
+import NHBandPoisson.PoissonDirectionRingC1
+import NHBandPoisson.RevisedCorePowerComparison
+import NHBandPoisson.RevisedRingProposition
+
+/-!
+Run with `lake env lean CheckPoisson.lean` after building both libraries.
+The first group displays the hypotheses of the final conclusions. Each
+audit requires an actual theorem and fails if the transitive proof uses
+any axiom outside propext, Classical.choice and Quot.sound.
+-/
+
+open NHBandPoisson
+
+open Lean Elab Command in
+elab "#audit_poisson " decl:ident : command => do
+  let name ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo decl
+  let some (.thmInfo _) := (← getEnv).find? name
+    | throwErrorAt decl "Expected a theorem, found {name}"
+  let deps ← Lean.collectAxioms name
+  for ax in deps do
+    unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+      throwErrorAt decl "{name} depends on the unexpected axiom {ax}"
+  logInfoAt decl m!"'{name}' depends on axioms: {deps.toList}"
+
+#check expanded_poisson_theorem
+#check expanded_partition_theorem1_3
+#check expanded_partition_poisson_theorem
+#check expanded_partition_joint_comparison
+#check expanded_borel_laplace_site_sup
+#check expanded_borel_counts_site_sup
+#check poisson_equation_7_5
+#check poisson_lemma7_1_pointwise
+#check expanded_lemma8_1
+#check poisson_section_4_1_column
+#check ExpandedPoisson.derivative_tail
+#check expanded_theorem1_2
+#print ExpandedTheorem1_2
+#print ExpandedBulkDensityRate
+#check expanded_theorem1_3
+#check poisson_section_4_1_drift
+#check poisson_section_4_1_drift_tolerance
+#check poisson_ratio_log_mgf_uniform
+#check poisson_inverse_column_ratio_mean
+#check poisson_section_4_1_column_sharp
+#check poisson_equation_6_7_all
+#check poisson_equation_6_8_all
+#check poisson_equation_6_9
+#check poisson_arc_ring_pair
+#check poisson_arc_open_pair
+#check expanded_physical_limit_iff
+#check poisson_equation_6_8_fixed
+#check poisson_equation_6_7_fixed
+#check expanded_physical_laplace_site_sup
+#check expanded_physical_counts_site_sup
+#check poisson_equation_4_4
+#check poisson_equation_4_4_reweighted
+#check revisedCore_equation_6_7
+#check poisson_proposition_6_1
+#check poisson_lemma6_2_moving
+#check revisedCore_exponential_6_4
+#check revisedCore_equation_6_8
+#check revisedCore_equation_6_4_wrapped
+#check revisedCore_equation_6_4
+#check direction_column_max
+
+-- Direct single-partition argument of Section 7.3
+#audit_poisson expanded_balanced_partition
+#audit_poisson exists_expandedPartition
+#audit_poisson expanded_partition_disk_moments
+#audit_poisson expanded_partition_density_counts_unfolded
+#audit_poisson expandedFarColumn_equation_7_5
+#audit_poisson tendsto_expandedPartition_error
+#audit_poisson expanded_partition_columns
+#audit_poisson poisson_equation_7_5
+#audit_poisson expanded_partition_laplace_Y
+#audit_poisson expanded_partition_bad_marks
+#audit_poisson expanded_partition_retained
+#audit_poisson expanded_partition_misses
+#audit_poisson expanded_partition_disk_comparison
+#audit_poisson expanded_partition_laplace_X
+#audit_poisson expanded_partition_laplace_both
+#audit_poisson expanded_partition_count_means
+#audit_poisson expanded_partition_uniform_laplace
+#audit_poisson expanded_partition_theorem1_3
+
+-- Analytic estimates
+#audit_poisson expanded_theorem3_7
+#audit_poisson expanded_lemma5_1_ring
+#audit_poisson expanded_lemma5_1_open
+#audit_poisson expanded_lemma5_2
+#audit_poisson ExpandedPoisson.equation_7_2
+#audit_poisson poisson_lemma7_1_quantitative
+#audit_poisson poisson_lemma7_1_pointwise
+#audit_poisson poisson_equation_7_4
+#audit_poisson expanded_lemma8_1
+#audit_poisson poisson_column_source_gaussian
+#audit_poisson poisson_column_source_unit
+#audit_poisson ae_poisson_column_source_identity
+#audit_poisson poisson_section_4_1_tails
+#audit_poisson poisson_open_source_window
+#audit_poisson poisson_open_window_mean
+#audit_poisson poisson_section_4_1_column
+#audit_poisson poisson_column_source_conditional
+#audit_poisson ae_poisson_column_source_conditional
+#audit_poisson poisson_column_source_le_ratio
+#audit_poisson ExpandedPoisson.M_projection
+#audit_poisson ExpandedPoisson.U_projection
+#audit_poisson ExpandedPoisson.equation_7_1
+#audit_poisson ExpandedPoisson.derivative_first
+#audit_poisson ExpandedPoisson.derivative_tail
+#audit_poisson poisson_proposition_6_1
+#audit_poisson poisson_column_overlap_bounds
+#audit_poisson poisson_lemma6_2
+#audit_poisson poisson_lemma6_2_moving
+#audit_poisson poisson_lemma6_2_mixed
+#audit_poisson poisson_lemma6_2_uniform
+#audit_poisson revisedCore_exponential_6_4
+#audit_poisson revisedCore_exponential_6_4_wrapped
+#audit_poisson revisedCore_exponential_6_4_principal
+#audit_poisson poisson_cut_miss_exponential
+#audit_poisson poisson_column_estimates_exponential
+#audit_poisson revisedCore_endpoint_ratio
+#audit_poisson revisedCore_endpoint_column
+#audit_poisson revisedCore_equation_6_8
+#audit_poisson revisedCore_equation_6_4_wrapped
+#audit_poisson revisedCore_equation_6_4_principal
+#audit_poisson direction_conditional_ring
+#audit_poisson direction_conditional_open
+#audit_poisson direction_conditional_ring_nonneg
+#audit_poisson direction_conditional_open_nonneg
+#audit_poisson poisson_equation_4_4_reweighted
+#audit_poisson revisedCore_equation_6_7
+#audit_poisson revisedCore_interval_estimate
+#audit_poisson direction_ring_C2
+#audit_poisson poisson_equation_B_7
+#audit_poisson poisson_section_4_1_drift
+#audit_poisson poisson_ratio_prefactor_all
+#audit_poisson poisson_equation_4_4
+#audit_poisson poisson_lemma7_1
+#audit_poisson direction_ring_C1
+#audit_poisson direction_open_C1_resolvent
+#audit_poisson direction_open_C2
+#audit_poisson direction_ring_C2_energy
+#audit_poisson RevisedRing.right_eigenline_regularity
+#audit_poisson open_right_eigenline_regularity
+#audit_poisson open_left_eigenline_regularity
+#audit_poisson direction_projective_laws
+#audit_poisson direction_column_max
+#audit_poisson revisedCore_equation_6_4
+#audit_poisson expandedPropositionC_1
+#audit_poisson poisson_column_estimates
+
+-- Limits of the matrix laws
+#audit_poisson expanded_mean_density
+#audit_poisson expanded_mean_limit_eq
+#audit_poisson expanded_poisson_theorem
+#audit_poisson ExpandedPoissonTheorem.eqOn
+#audit_poisson poisson_uniform_laplace
+#audit_poisson poisson_laplace_site_sup
+#audit_poisson poisson_process_site_limit
+#audit_poisson poisson_counts_site_sup
+#audit_poisson expanded_theorem1_2
+#audit_poisson expanded_theorem1_3
+#audit_poisson poisson_full_range
+#audit_poisson poisson_full_range_laplace
+#audit_poisson poisson_count_couplings
+#audit_poisson poisson_count_wasserstein
+#audit_poisson poisson_uniform_process
+#audit_poisson poisson_uniform_counts
+#audit_poisson poisson_rectangle_count_wasserstein
+
+-- Infinite-time endpoint and interpolation
+#audit_poisson expanded_theorem1_8c
+#audit_poisson expanded_corollary16_2
+
+
+-- Coupled and overlapping Borel windows
+#audit_poisson expanded_count_joint_bound
+#audit_poisson expanded_count_joint_tendsto
+#audit_poisson expanded_partition_window_comparison
+#audit_poisson expanded_partition_joint_comparison
+#audit_poisson expanded_partition_disk_comparison_uniform
+#audit_poisson expanded_physical_disk_comparison
+#audit_poisson expanded_physical_window_comparison
+#audit_poisson expanded_physical_joint_comparison
+#audit_poisson expanded_partition_borel_laplace_both
+#audit_poisson expanded_partition_uniform_borel_laplace
+#audit_poisson expanded_borel_laplace_site_sup
+#audit_poisson expandedPoissonRegionLaw_eq_readout
+#audit_poisson countWassersteinOne_membership_le
+#audit_poisson tendsto_countWassersteinOne_scaled_membership
+#audit_poisson scaledBand_poissonCountWasserstein_borel
+#audit_poisson expanded_partition_disjoint_counts
+#audit_poisson expanded_partition_borel_counts
+#audit_poisson expanded_borel_counts_site_sup
+#audit_poisson expanded_disjoint_counts_site_sup
+#audit_poisson expanded_partition_process_site_limit
+#audit_poisson expanded_partition_poisson_theorem
+
+-- Sharp Section 4.1 moments and a fixed lower cutoff in Section 6
+#audit_poisson poisson_fixed_interior_score_tolerance
+#audit_poisson poisson_equation_B_7_tolerance
+#audit_poisson poisson_section_4_1_drift_tolerance
+#audit_poisson poisson_section_4_1_mixture_drift_tolerance
+#audit_poisson probe_mixture_shift_tolerance
+#audit_poisson poisson_marginal_log_shift
+#audit_poisson poisson_ratio_sharp_mgf
+#audit_poisson poisson_ratio_log_mgf_uniform
+#audit_poisson poisson_ratio_sharp_mean
+#audit_poisson poisson_ratio_sharp_in_probability
+#audit_poisson poisson_ratio_sharp_log_tail_limit
+#audit_poisson poisson_inverse_column_ratio_moments
+#audit_poisson poisson_inverse_column_ratio_mean
+#audit_poisson poisson_section_4_1_column_sharp
+#audit_poisson poisson_sharp_transfer_window
+#audit_poisson poisson_sharp_transfer_block
+#audit_poisson direction_column_fixed_exponential
+#audit_poisson poisson_completed_block_ratio
+#audit_poisson poisson_equation_6_8_two_terms
+#audit_poisson poisson_equation_6_8_fixed
+
+-- Direct evaluation estimate and physical scale
+#audit_poisson poisson_evaluation_of_end_columns
+#audit_poisson poisson_equation_6_7_fixed
+#audit_poisson poisson_equation_6_7_two_terms
+#audit_poisson poisson_column_end_tail
+#audit_poisson poisson_column_layer_shift
+#audit_poisson poisson_column_end_excess
+#audit_poisson expanded_moving_process_means
+#audit_poisson expanded_moving_site_process
+#audit_poisson expanded_moving_law_relation
+#audit_poisson expanded_moving_observable
+#audit_poisson expanded_moving_laplace
+#audit_poisson expanded_physical_laplace_site_sup
+#audit_poisson expanded_physical_mean_site_sup
+#audit_poisson scaledBand_poissonCountWasserstein_moving
+#audit_poisson expanded_physical_counts_site_sup
+
+-- All interval lengths and identification of the physical-scale limits
+#audit_poisson expanded_proportional_injective
+#audit_poisson expanded_physical_limit_iff
+#audit_poisson expanded_physical_cluster_iff
+#audit_poisson poisson_short_gibbs
+#audit_poisson poisson_short_dilation
+#audit_poisson poisson_ordinary_moment_width
+#audit_poisson poisson_short_ordinary_moment
+#audit_poisson PoissonShortDirection.detMass_integral
+#audit_poisson DirectionSpectrum.short_comparison
+#audit_poisson poisson_short_change_frame
+#audit_poisson poisson_short_refresh
+#audit_poisson poisson_short_transfer
+#audit_poisson poisson_short_mean_of_moment
+#audit_poisson poisson_short_window_of_blocks
+#audit_poisson poisson_completed_moment_width
+#audit_poisson poisson_short_completed_ratio
+#audit_poisson poisson_short_completed_column
+#audit_poisson poisson_equation_6_8_all
+#audit_poisson poisson_equation_6_8_all_two_terms
+#audit_poisson poisson_window_end_distance
+#audit_poisson poisson_equation_6_7_all
+#audit_poisson poisson_equation_6_7_all_two_terms
+
+-- Propagation on the ambient path and ring, including the indexing cut
+#audit_poisson poisson_arc_absorb
+#audit_poisson poisson_arc_absolute
+#audit_poisson poisson_arc_ring_pair
+#audit_poisson poisson_arc_ring_decay
+#audit_poisson poisson_arc_target
+#audit_poisson poisson_arc_evaluate
+#audit_poisson poisson_arc_interval
+#audit_poisson poisson_equation_6_9
+#audit_poisson poisson_arc_observable
+#audit_poisson poisson_arc_action
+#audit_poisson poisson_arc_actions_open
+#audit_poisson poisson_arc_open_pair_sharp
+#audit_poisson poisson_arc_open_pair
+#audit_poisson poisson_arc_pair
+#audit_poisson poisson_arc_end_mean
+#audit_poisson poisson_arc_propagate
+#audit_poisson poisson_arc_actions_ring
+#audit_poisson measurable_poissonArcMass
+#audit_poisson poissonArcMass_nonneg
+#audit_poisson poissonArcMass_sq
+#audit_poisson poisson_arc_source_rpow
+#audit_poisson poisson_arc_source_moment
+#audit_poisson poisson_arc_source_mean
+#audit_poisson poisson_arc_source_tail

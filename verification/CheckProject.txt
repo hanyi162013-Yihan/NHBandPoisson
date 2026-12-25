@@ -1,0 +1,3 @@
+Loaded 11111 project modules (8966 main, 109 secondary, 2036 bundled dependency).
+Checked 123998 declarations, including 81344 theorems (25578 private).
+Union of axiom dependencies is [Quot.sound, Classical.choice, propext].

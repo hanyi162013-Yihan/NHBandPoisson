@@ -1,0 +1,157 @@
+def NHBandPoisson.definition19Correlation : (j : ℕ) → {τ : ℝ} → 0 < τ → (Fin (j + 1) → ℂ) → ℂ :=
+fun j {τ} hτ d =>
+  crossoverBridgeIntegral τ (definition19VolumeConstant (j + 1)) (definition19Law j ⋯) definition19Y definition19U
+    definition19m d (definition19Phi τ d)
+def NHBandPoisson.crossoverBridgeIntegral.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] →
+    {k : ℕ} →
+      ℝ →
+        ℝ →
+          MeasureTheory.Measure Ω →
+            (Ω → ℝ → Matrix (Fin k) (Fin k) ℂ) →
+              (Ω → ℝ → ↥(ComplexUnitary (Fin k))) →
+                (Ω → ℤ) →
+                  (Fin k → ℂ) →
+                    ((FlagLowerEntry k → ℂ) →
+                        Ω → ℝ → Matrix (Fin k × Fin k ⊕ Fin k × Fin k) (Fin k × Fin k ⊕ Fin k × Fin k) ℂ) →
+                      ℂ :=
+fun {Ω} [MeasurableSpace Ω] {k} τ c μ P U m x Φ =>
+  (crossoverCompactPrefactor k τ c *
+      ∫ (z : FlagLowerEntry k → ℂ),
+        ∫ (ω : Ω),
+          crossoverPathSignedWeight (Matrix.diagonal x) (schurFlagUpperOfSpectral x z)
+            (crossoverMeanNormalizedFrame (P ω)) (U ω) (m ω) (Φ z ω) ∂μ) /
+    ↑Real.pi ^ Fintype.card (FlagLowerEntry k)
+def NHBandPoisson.Definition19Solves : {j : ℕ} →
+  ℝ →
+    (Fin (j + 1) → ℂ) →
+      (FlagLowerEntry (j + 1) → ℂ) →
+        Definition19Sample j →
+          (ℝ →
+              Matrix (Fin (j + 1) × Fin (j + 1) ⊕ Fin (j + 1) × Fin (j + 1))
+                (Fin (j + 1) × Fin (j + 1) ⊕ Fin (j + 1) × Fin (j + 1)) ℂ) →
+            Prop :=
+fun {j} τ d t ω Φ =>
+  CrossoverPathSolves τ (Matrix.diagonal d) (schurFlagUpperOfSpectral d t)
+    (crossoverMeanNormalizedFrame (definition19Y ω)) (definition19U ω) Φ
+NHBandPoisson.definition19Cone_generator {k : ℕ} {T : ℝ} (hT : 0 < T) (P : CrossoverPositiveCone (k + 1))
+  (g : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ → ℝ) (hg : ContDiff ℝ 3 g) {C : ℝ}
+  (hC : ∀ (y : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ), ‖g y‖ ≤ C) :
+  Filter.Tendsto
+    (fun s => (∫ (Q : CrossoverPositiveCone (k + 1)), g ↑Q ∂(crossoverFreeWeylConeKernel (T * s) k) P - g ↑P) / s)
+    (nhdsWithin 0 (Set.Ioi 0)) (nhds (T / 2 * definition19ConeLaplacian P g))
+NHBandPoisson.definition19Unitary_generator {k : ℕ} (hk : 0 < k) {T : ℝ} (hT : 0 < T) (U : ↥(ComplexUnitary (Fin k)))
+  (f : ↥(ComplexUnitary (Fin k)) → ℝ) (hf : Continuous f)
+  (hg : ContDiff ℝ 3 (definition19NormalTest fun V => f (U * V))) :
+  Filter.Tendsto
+    (fun s => (∫ (V : ↥(ComplexUnitary (Fin k))), f (U * V) ∂↑(crossoverCompactHeatLaw k (s * T)) - f U) / s)
+    (nhdsWithin 0 (Set.Ioi 0)) (nhds (T / 2 * definition19UnitaryLaplacian fun V => f (U * V)))
+NHBandPoisson.definition19_integral {j : ℕ} {τ : ℝ} (hτ : 0 < τ) (d : Fin (j + 1) → ℂ)
+  (Φ :
+    (FlagLowerEntry (j + 1) → ℂ) →
+      Definition19Sample j →
+        ℝ →
+          Matrix (Fin (j + 1) × Fin (j + 1) ⊕ Fin (j + 1) × Fin (j + 1))
+            (Fin (j + 1) × Fin (j + 1) ⊕ Fin (j + 1) × Fin (j + 1)) ℂ)
+  (hΦ : ∀ (t : FlagLowerEntry (j + 1) → ℂ) (ω : Definition19Sample j), Definition19Solves τ d t ω (Φ t ω)) :
+  have μ := definition19Law j ⋯;
+  MeasureTheory.Integrable (fun z => definition19Weight d z.1 z.2 (Φ z.1 z.2)) (MeasureTheory.volume.prod μ) ∧
+    crossoverCenterCanonicalLimit j hτ d =
+      crossoverBridgeIntegral τ (definition19VolumeConstant (j + 1)) μ definition19Y definition19U definition19m d Φ
+NHBandPoisson.definition19_correspondence (j : ℕ) {τ : ℝ} (hτ : 0 < τ) (d : Fin (j + 1) → ℂ) :
+  crossoverCenterCanonicalLimit j hτ d = definition19Correlation j hτ d
+NHBandPoisson.expanded_definition1_9 (j : ℕ) {σ : ℝ} (hσ : 0 < σ) :
+  have C := definition19Correlation j hσ;
+  have Z := Real.pi ^ (j + 1) * ∏ i, ↑(↑i).factorial;
+  (∀ (x : Fin (j + 1) → ℂ), crossoverCenterCanonicalLimit j hσ x = C x) ∧
+    (∀ (x : Fin (j + 1) → ℂ), ↑(C x).re = C x) ∧
+      Continuous C ∧
+        ∀ (x : Fin (j + 1) → ℂ), crossoverCenterCanonicalFactorialDensity j hσ x = squaredVandermonde x * (C x).re / Z
+NHBandPoisson.expanded_theorem1_8a_bridge {τ : ℝ} (hτ : 0 < τ) (W L : ℕ → ℕ)
+  (hW : Filter.Tendsto W Filter.atTop Filter.atTop) (hL : Filter.Tendsto L Filter.atTop Filter.atTop)
+  (hA : Filter.Tendsto (fun n => ↑(L n) / ↑(W n)) Filter.atTop (nhds τ)) (a : ℕ → ℂ) (a₀ : ℂ) (ha₀ : ‖a₀‖ < 1)
+  (ha : Filter.Tendsto a Filter.atTop (nhds a₀)) :
+  ∃ (hσ : 0 < τ / (1 - ‖a₀‖ ^ 2)),
+    (∀ (j : ℕ),
+        have C := definition19Correlation j hσ;
+        have Z := Real.pi ^ (j + 1) * ∏ i, ↑(↑i).factorial;
+        TendstoLocallyUniformly (fun n => ringGinibreSchurDensity (W n) (L n) (j + 1) (a n))
+            (fun x => squaredVandermonde x * (C x).re / Z) Filter.atTop ∧
+          TendstoLocallyUniformly (fun n => ringGinibreSchurDividedDensity (W n) (L n) (j + 1) (a n))
+              (fun x => (C x).re / Z) Filter.atTop ∧
+            Continuous C) ∧
+      ∀ (B : Set ℂ),
+        MeasurableSet B →
+          Bornology.IsBounded B →
+            Filter.Tendsto
+              (fun n =>
+                crossoverWindowDistance B
+                  (scaledBandSpectralPointProcessLaw (matrixLaw (W n) (L n)) (√↑(W n * L n)) (a n))
+                  (crossoverFiniteTimeLaw (τ / (1 - ‖a₀‖ ^ 2))))
+              Filter.atTop (nhds 0)
+Verified direct proof dependencies of NHBandPoisson.definition19Unitary_generator.
+Verified direct proof dependencies of NHBandPoisson.definition19Unitary_generator_one.
+Verified direct proof dependencies of NHBandPoisson.expanded_theorem1_8a_bridge.
+Verified direct proof dependencies of NHBandPoisson.expanded_definition1_9.
+Verified direct proof dependencies of NHBandPoisson.definition19_correspondence.
+Verified direct proof dependencies of NHBandPoisson.definition19_integral.
+Verified direct proof dependencies of NHBandPoisson.definition19_integrand.
+NHBandPoisson.continuous_definition19FramePath depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Unitary_generator depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Unitary_generator_one depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19NormalTest_ray depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_heat_chart depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_heat_gaussian depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Velocity_skew depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Unitary_metric depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Unitary_span depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19UnitaryRay_origin depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19UnitaryRay_deriv depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19UnitaryRay_normal depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19ConeAxis_acceleration_sum depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19ConeAxis_hermitian depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19ConeAxis_metric depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19ConeAxis_span depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Cone_generator depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Cone_koszul depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Cone_metric_derivative depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19FramePath_eq_readout depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Frame_continuous depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Frame_integral depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Frame_law depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Frame_law_iff depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Frame_loop depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Frame_normalized depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Frame_posDef depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Law_support depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Phi_solves depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Unitary_continuous depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Unitary_endpoints depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Unitary_val depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Winding_lift depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19Winding_sign depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_angular_mem depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_correspondence depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_determinant depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_fubini depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_heat_bridge depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_heat_character depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_heat_generator depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_heat_schedule depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_integral depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_integrand depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_loop_ae depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_normalized_determinant depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_positive_cost depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_prefactor depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_real depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_solution_exists depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_source depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_source_exponent depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_strict_entries depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_time depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_volume depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.definition19_winding_ae depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.expanded_definition1_9 depends on axioms [propext, Classical.choice, Quot.sound]
+NHBandPoisson.expanded_theorem1_8a_bridge depends on axioms [propext, Classical.choice, Quot.sound]
+Checked 58 theorems and 7 dependency lists.

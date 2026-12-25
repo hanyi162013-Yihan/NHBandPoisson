@@ -1,0 +1,774 @@
+NHBandPoisson.expanded_poisson_theorem.{u} : ExpandedPoissonTheorem bulkMeanDensityLimit
+NHBandPoisson.expanded_partition_theorem1_3 {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) {W L : ℕ → ℕ} (hW : ∀ (n : ℕ), 1 ≤ W n)
+  (hL : ∀ (n : ℕ), 1 ≤ L n) (h : Filter.Tendsto (fun n => ↑(W n) / √↑(W n * L n)) Filter.atTop (nhds 0)) :
+  (∀ (f : ℂ → ℝ),
+      Continuous f →
+        HasCompactSupport f →
+          (∀ (w : ℂ), 0 ≤ f w) →
+            TendstoUniformlyOn (fun n z => ringSpectralLaplace bulkMeanDensityLimit (W n) (L n) z f)
+              (fun x => unitPlanarPoissonLaplace f) Filter.atTop (bulk δ)) ∧
+    ∀ (z : ℕ → ℂ),
+      (∀ (n : ℕ), z n ∈ bulk δ) →
+        (Filter.Tendsto (fun n => ringSpectralPointProcessLaw bulkMeanDensityLimit (W n) (L n) (z n)) Filter.atTop
+              (nhds unitPlanarPoissonLaw) ∧
+            (Filter.Tendsto W Filter.atTop Filter.atTop →
+              Filter.Tendsto (fun n => scaledBandSpectralPointProcessLaw (matrixLaw (W n) (L n)) (√↑(W n * L n)) (z n))
+                Filter.atTop (nhds piInversePlanarPoissonLaw))) ∧
+          ∀ {I : Type} [inst : Fintype I] (B : I → Set ℂ),
+            (∀ (i : I), MeasurableSet (B i)) →
+              (∀ (i : I), Bornology.IsBounded (B i)) →
+                (∀ (i : I), MeasureTheory.volume (frontier (B i)) = 0) →
+                  (∀ (i j : I), i ≠ j → MeasureTheory.volume (B i ∩ B j) = 0) →
+                    Filter.Tendsto
+                        (fun n =>
+                          countWassersteinOne
+                            (scaledBandWindowCountVectorLaw (matrixLaw (W n) (L n)) (poissonCutScale W L z n) (z n) B)
+                            (MeasureTheory.Measure.pi fun i =>
+                              ProbabilityTheory.poissonMeasure (MeasureTheory.volume (B i)).toNNReal))
+                        Filter.atTop (nhds 0) ∧
+                      (Filter.Tendsto W Filter.atTop Filter.atTop →
+                        Filter.Tendsto
+                          (fun n =>
+                            countWassersteinOne
+                              (scaledBandWindowCountVectorLaw (matrixLaw (W n) (L n)) (√↑(W n * L n)) (z n) B)
+                              (MeasureTheory.Measure.pi fun i =>
+                                ProbabilityTheory.poissonMeasure
+                                  (Real.pi⁻¹.toNNReal * (MeasureTheory.volume (B i)).toNNReal)))
+                          Filter.atTop (nhds 0))
+NHBandPoisson.expanded_partition_poisson_theorem.{u} : ExpandedPoissonTheorem bulkMeanDensityLimit
+NHBandPoisson.expanded_partition_joint_comparison {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) {W L : ℕ → ℕ} {z : ℕ → ℂ}
+  (P : (n : ℕ) → OpenPathPartition (L n)) (hW : ∀ (n : ℕ), 1 ≤ W n) (hL : ∀ (n : ℕ), 1 ≤ L n)
+  (hz : ∀ (n : ℕ), z n ∈ bulk δ)
+  (hb : Filter.Tendsto (fun n => poissonAspectRoot (W n) (L n)) Filter.atTop Filter.atTop)
+  (hP : ∀ᶠ (n : ℕ) in Filter.atTop, ExpandedBalancedPartition (W n) (L n) (P n)) {I : Type} [Fintype I] {B : I → Set ℂ}
+  (hB : ∀ (i : I), MeasurableSet (B i)) (hBb : ∀ (i : I), Bornology.IsBounded (B i)) :
+  have s := poissonCutScale W L z;
+  have μ := fun n => matrixLaw (W n) (L n);
+  have X := fun n A i => scaledBandWindowCount (s n) (z n) (B i) A;
+  have Y := fun n A i => finitePointWindowCount ((P n).unfoldedRingLeafEigenvalues (s n) (z n) A) (B i);
+  Filter.Tendsto (fun n => ∫ (A : BandMatrix (W n) (L n)), crossoverCountVectorCost (X n A) (Y n A) ∂μ n) Filter.atTop
+      (nhds 0) ∧
+    Filter.Tendsto (fun n => (μ n).real {A | X n A ≠ Y n A}) Filter.atTop (nhds 0) ∧
+      Filter.Tendsto
+          (fun n => countWassersteinOne (MeasureTheory.Measure.map (X n) (μ n)) (MeasureTheory.Measure.map (Y n) (μ n)))
+          Filter.atTop (nhds 0) ∧
+        TendstoUniformly
+          (fun n S => |(MeasureTheory.Measure.map (X n) (μ n)).real S - (MeasureTheory.Measure.map (Y n) (μ n)).real S|)
+          (fun x => 0) Filter.atTop
+NHBandPoisson.expanded_borel_laplace_site_sup.{u_1} {δ : ℝ} {ι : Type u_1} {l : Filter ι} {N W : ι → ℕ} (hδ : 0 < δ)
+  (hδ' : δ < 1) (hN : Filter.Tendsto N l Filter.atTop) (hw : ∀ᶠ (i : ι) in l, 1 ≤ W i ∧ W i ∣ N i)
+  (h : (fun i => ↑(W i)) =o[l] fun i => √↑(N i)) {f : ℂ → ℝ} (hf : Measurable f)
+  (hb : Bornology.IsBounded (Function.support f)) (hp : ∀ (w : ℂ), 0 ≤ f w) :
+  Filter.Tendsto
+    (fun i => ⨆ z, |ringSpectralLaplace bulkMeanDensityLimit (W i) (N i / W i) (↑z) f - unitPlanarPoissonLaplace f|) l
+    (nhds 0)
+NHBandPoisson.expanded_borel_counts_site_sup.{u_1} {I : Type} [Fintype I] {δ : ℝ} {ι : Type u_1} {l : Filter ι}
+  {N W : ι → ℕ} (hδ : 0 < δ) (hδ' : δ < 1) (hN : Filter.Tendsto N l Filter.atTop)
+  (hw : ∀ᶠ (i : ι) in l, 1 ≤ W i ∧ W i ∣ N i) (h : (fun i => ↑(W i)) =o[l] fun i => √↑(N i)) {B : I → Set ℂ}
+  (hB : ∀ (i : I), MeasurableSet (B i)) (hb : ∀ (i : I), Bornology.IsBounded (B i)) :
+  Filter.Tendsto
+      (fun i => expandedBorelCountError δ (N i) (W i) B (fun z => √(↑(N i) * bulkMeanDensityLimit (W i) z)) 1) l
+      (nhds 0) ∧
+    (Filter.Tendsto W l Filter.atTop →
+      Filter.Tendsto (fun i => expandedBorelCountError δ (N i) (W i) B (fun x => √↑(N i)) Real.pi⁻¹) l (nhds 0))
+NHBandPoisson.poisson_equation_7_5 {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) {W L : ℕ → ℕ} (hw : ∀ (n : ℕ), 1 ≤ W n)
+  (hl : ∀ (n : ℕ), 1 ≤ L n) (h : Filter.Tendsto (fun n => ↑(W n) / √↑(W n * L n)) Filter.atTop (nhds 0)) (R : ℝ) {ε : ℝ}
+  (hε : 0 < ε) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ (P : OpenPathPartition (L n)) (j : P.Leaf),
+      ∀ i ∈ expandedPartitionCore (W n) (L n) (P.leafLength j),
+        ∀ z ∈ bulk δ,
+          ∀ (u : ℂ),
+            ‖u‖ ≤ R →
+              have t := √↑(W n * L n);
+              have Δ := revisedCoreDifference P j i (z + u / ↑t);
+              MeasureTheory.Integrable Δ (matrixLaw (W n) (L n)) ∧
+                ∫ (X : BandMatrix (W n) (L n)), Δ X ∂matrixLaw (W n) (L n) ≤ ε * expandedPartitionMark (W n) (L n) / t
+NHBandPoisson.poisson_lemma7_1_pointwise {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
+  ∃ C > 0,
+    ∃ W₀,
+      ∀ ε > 0,
+        ∃ b > 0,
+          ∀ (W n : ℕ),
+            W₀ ≤ W →
+              W ≤ n →
+                n ≤ W ^ 2 →
+                  ∀ z ∈ bulk δ,
+                    ∀ (j : Site W n),
+                      MeasureTheory.Integrable (ExpandedPoisson.B z) (ExpandedPoisson.M j z) ∧
+                        ∫ (p : ExpandedPoisson.Marked W n), ExpandedPoisson.B z p ∂ExpandedPoisson.M j z ≤ C * ↑W ∧
+                          ∀ t ∈ Set.Icc 0 b,
+                            (ExpandedPoisson.U j z) {p | ExpandedPoisson.B z p ≤ t * ↑W} ≤ ENNReal.ofReal ε
+NHBandPoisson.expanded_lemma8_1 (d : ℕ) :
+  ∃ C > 0,
+    ∀ {n : ℕ} (ξ : Fin n → ℂ) (v₀ : ℂ) (v : Fin n → ℂ) (P : MvPolynomial (Fin n) ℂ),
+      (∀ (i : Fin n), MvPolynomial.degreeOf i P ≤ d) →
+        have p := fun θ => (MvPolynomial.eval fun i => phaseOnAngle (θ i)) P;
+        (phaseCircleL2Norm ξ fun θ => phaseCirclePrefixMultiplier v₀ v θ ^ 2 * p θ) ≤
+          C * (‖v₀‖ ^ 2 + ∑ i, (1 + ‖ξ i‖) ^ (d + 2) * ‖v i‖ ^ 2) * phaseCircleL2Norm ξ p
+NHBandPoisson.poisson_section_4_1_column {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
+  ∃ C > 0,
+    ∀ᶠ (W : ℕ) in Filter.atTop,
+      ∀ (n : ℕ),
+        2 ≤ n →
+          n ≤ W ^ 2 →
+            ∀ w ∈ bulk δ,
+              ∀ (i : Site W n) (k : Fin n),
+                have G := fun X => Matrix.col (shiftedBandMatrix X w)⁻¹ i;
+                have μ := openMatrixLaw W n;
+                MeasureTheory.Integrable (fun X => √(blockMass (G X) k)) μ ∧
+                  MeasureTheory.Integrable (fun X => ‖revisedCoreWindow k (G X)‖) μ ∧
+                    ∫ (X : BandMatrix W n), √(blockMass (G X) k) ∂μ ≤
+                        ∫ (X : BandMatrix W n), ‖revisedCoreWindow k (G X)‖ ∂μ ∧
+                      ∫ (X : BandMatrix W n), ‖revisedCoreWindow k (G X)‖ ∂μ ≤
+                        C * √↑W * Real.exp (-↑(openBlockDistance i.1 k) / (32 * ↑W))
+NHBandPoisson.ExpandedPoisson.derivative_tail {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
+  ∃ C > 0,
+    ∀ᶠ (W : ℕ) in Filter.atTop,
+      ∀ (n : ℕ),
+        W ≤ n →
+          n ≤ W ^ 2 →
+            ∀ z ∈ bulk δ,
+              ∀ (j : Site W n) (A : ℝ),
+                1 ≤ A →
+                  (ExpandedPoisson.U j z) {p | ExpandedPoisson.B z p ≤ ↑W / (1024 * A ^ 32)} ≤ ENNReal.ofReal (C / A)
+NHBandPoisson.expanded_theorem1_2 : ExpandedTheorem1_2
+def NHBandPoisson.ExpandedTheorem1_2 : Prop :=
+IsBulkMeanDensity bulkMeanDensityLimit ∧
+  (∀ (δ : ℝ),
+      0 < δ →
+        δ < 1 →
+          (∃ c > 0, ∀ (W : ℕ), 1 ≤ W → ∀ z ∈ bulk δ, c ≤ bulkMeanDensityLimit W z) ∧
+            TendstoUniformlyOn bulkMeanDensityLimit (fun x => Real.pi⁻¹) Filter.atTop (bulk δ)) ∧
+    ExpandedBulkDensityRate bulkMeanDensityLimit
+def NHBandPoisson.ExpandedBulkDensityRate : (ℕ → ℂ → ℝ) → Prop :=
+fun ν =>
+  ∀ (δ : ℝ),
+    0 < δ →
+      δ < 1 →
+        ∃ C > 0,
+          ∀ᶠ (W : ℕ) in Filter.atTop,
+            ∀ z ∈ bulk δ, |Real.pi * ν W z - 1| ≤ C * (↑W ^ (-(1 / 2)) * Real.log (2 * ↑W) ^ (5 / 2))
+NHBandPoisson.expanded_theorem1_3 {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) {W L : ℕ → ℕ} (hW : ∀ (n : ℕ), 1 ≤ W n)
+  (hL : ∀ (n : ℕ), 1 ≤ L n) (h : Filter.Tendsto (fun n => ↑(W n) / √↑(W n * L n)) Filter.atTop (nhds 0)) :
+  (∀ (f : ℂ → ℝ),
+      Continuous f →
+        HasCompactSupport f →
+          (∀ (w : ℂ), 0 ≤ f w) →
+            TendstoUniformlyOn (fun n z => ringSpectralLaplace bulkMeanDensityLimit (W n) (L n) z f)
+              (fun x => unitPlanarPoissonLaplace f) Filter.atTop (bulk δ)) ∧
+    ∀ (z : ℕ → ℂ),
+      (∀ (n : ℕ), z n ∈ bulk δ) →
+        (Filter.Tendsto (fun n => ringSpectralPointProcessLaw bulkMeanDensityLimit (W n) (L n) (z n)) Filter.atTop
+              (nhds unitPlanarPoissonLaw) ∧
+            (Filter.Tendsto W Filter.atTop Filter.atTop →
+              Filter.Tendsto (fun n => scaledBandSpectralPointProcessLaw (matrixLaw (W n) (L n)) (√↑(W n * L n)) (z n))
+                Filter.atTop (nhds piInversePlanarPoissonLaw))) ∧
+          ∀ {I : Type} [inst : Fintype I] (B : I → Set ℂ),
+            (∀ (i : I), MeasurableSet (B i)) →
+              (∀ (i : I), Bornology.IsBounded (B i)) →
+                (∀ (i : I), MeasureTheory.volume (frontier (B i)) = 0) →
+                  (∀ (i j : I), i ≠ j → MeasureTheory.volume (B i ∩ B j) = 0) →
+                    Filter.Tendsto
+                        (fun n =>
+                          countWassersteinOne
+                            (scaledBandWindowCountVectorLaw (matrixLaw (W n) (L n)) (poissonCutScale W L z n) (z n) B)
+                            (MeasureTheory.Measure.pi fun i =>
+                              ProbabilityTheory.poissonMeasure (MeasureTheory.volume (B i)).toNNReal))
+                        Filter.atTop (nhds 0) ∧
+                      (Filter.Tendsto W Filter.atTop Filter.atTop →
+                        Filter.Tendsto
+                          (fun n =>
+                            countWassersteinOne
+                              (scaledBandWindowCountVectorLaw (matrixLaw (W n) (L n)) (√↑(W n * L n)) (z n) B)
+                              (MeasureTheory.Measure.pi fun i =>
+                                ProbabilityTheory.poissonMeasure
+                                  (Real.pi⁻¹.toNNReal * (MeasureTheory.volume (B i)).toNNReal)))
+                          Filter.atTop (nhds 0))
+NHBandPoisson.poisson_section_4_1_drift {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
+  ∃ C > 0,
+    ∀ᶠ (W : ℕ) in Filter.atTop,
+      ∀ (n : ℕ),
+        0 < n →
+          n + 1 ≤ W ^ 2 →
+            ∀ q ∈ Set.Icc 0 (1 - δ),
+              ∀ (r j : Fin (n + 1)),
+                ∀ u ∈ Set.Icc 0 1,
+                  ∀ (y : Fin n → ℝ),
+                    ProbeScoreSmall W r q u y →
+                      ∀ (p : ℝ),
+                        |p| ≤ 1 →
+                          ∀ t ∈ Set.Icc 0 1,
+                            ∀ (b : Bool),
+                              have x := y + t • probeRatioShift r j (↑W) q p;
+                              ∃ a,
+                                HasDerivAt
+                                    (fun s =>
+                                      Real.log
+                                        (growingDensityPinnedBranchPrefactor W r b q (x + s • probeRatioDirection r j)))
+                                    a 0 ∧
+                                  |a - ↑(openBlockDistance r j) / 2| ≤ ↑(openBlockDistance r j) / 32 + C
+NHBandPoisson.poisson_section_4_1_drift_tolerance {δ ε : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) (hε : 0 < ε) :
+  ∃ C > 0,
+    ∀ᶠ (W : ℕ) in Filter.atTop,
+      ∀ (n : ℕ),
+        0 < n →
+          n + 1 ≤ W ^ 2 →
+            ∀ q ∈ Set.Icc 0 (1 - δ),
+              ∀ (r j : Fin (n + 1)),
+                ∀ u ∈ Set.Icc 0 1,
+                  ∀ (y : Fin n → ℝ),
+                    ProbeScoreSmall W r q u y →
+                      ∀ (p : ℝ),
+                        |p| ≤ 1 →
+                          ∀ t ∈ Set.Icc 0 1,
+                            ∀ (b : Bool),
+                              have x := y + t • probeRatioShift r j (↑W) q p;
+                              ∃ a,
+                                HasDerivAt
+                                    (fun s =>
+                                      Real.log
+                                        (growingDensityPinnedBranchPrefactor W r b q (x + s • probeRatioDirection r j)))
+                                    a 0 ∧
+                                  |a - ↑(openBlockDistance r j) / 2| ≤ ε * ↑(openBlockDistance r j) + C
+NHBandPoisson.poisson_ratio_log_mgf_uniform.{u_1} {δ : ℝ} {α : Type u_1} {l : Filter α} {w m : α → ℕ} (hδ : 0 < δ)
+  (hδ' : δ < 1) (i : (k : α) → Site (w k) (m k)) (j : (k : α) → Fin (m k)) (hw : Filter.Tendsto w l Filter.atTop)
+  (hm : ∀ᶠ (k : α) in l, 2 ≤ m k ∧ m k ≤ w k ^ 2)
+  (hd : Filter.Tendsto (fun k => ↑(openBlockDistance (i k).1 (j k)) / ↑(w k)) l Filter.atTop) :
+  TendstoUniformlyOn (fun k v => poissonColumnLogMGF (i k) (j k) v.1 v.2 / poissonColumnTime (i k) (j k) v.1)
+    (fun v => (v.2 ^ 2 - v.2) / 2) l (bulk δ ×ˢ Set.Icc (-1) 1)
+NHBandPoisson.poisson_inverse_column_ratio_mean.{u_1} {δ : ℝ} {α : Type u_1} {l : Filter α} {w m : α → ℕ} (hδ : 0 < δ)
+  (hδ' : δ < 1) (i : (k : α) → Site (w k) (m k)) (j : (k : α) → Fin (m k)) (hw : Filter.Tendsto w l Filter.atTop)
+  (hm : ∀ᶠ (k : α) in l, 2 ≤ m k ∧ m k ≤ w k ^ 2)
+  (hd : Filter.Tendsto (fun k => ↑(openBlockDistance (i k).1 (j k)) / ↑(w k)) l Filter.atTop) :
+  TendstoUniformlyOn
+    (fun k z =>
+      Real.log
+          (∫ (X : BandMatrix (w k) (m k)),
+            revisedCoreBlockQuot (i k) (j k) (shiftedBandMatrix X z) ∂openMatrixLaw (w k) (m k)) /
+        poissonColumnTime (i k) (j k) z)
+    (fun x => -1 / 8) l (bulk δ)
+NHBandPoisson.poisson_section_4_1_column_sharp {δ ε : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) (hε : 0 < ε) :
+  ∃ C > 0,
+    ∀ᶠ (W : ℕ) in Filter.atTop,
+      ∀ (n : ℕ),
+        2 ≤ n →
+          n ≤ W ^ 2 →
+            ∀ w ∈ bulk δ,
+              ∀ (i : Site W n) (k : Fin n),
+                have G := fun X => Matrix.col (shiftedBandMatrix X w)⁻¹ i;
+                have μ := openMatrixLaw W n;
+                MeasureTheory.Integrable (fun X => √(blockMass (G X) k)) μ ∧
+                  MeasureTheory.Integrable (fun X => ‖revisedCoreWindow k (G X)‖) μ ∧
+                    ∫ (X : BandMatrix W n), √(blockMass (G X) k) ∂μ ≤
+                        ∫ (X : BandMatrix W n), ‖revisedCoreWindow k (G X)‖ ∂μ ∧
+                      ∫ (X : BandMatrix W n), ‖revisedCoreWindow k (G X)‖ ∂μ ≤
+                        C * √↑W * Real.exp (-(1 / 8 - ε) * poissonColumnTime i k w)
+NHBandPoisson.poisson_equation_6_7_all {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
+  ∃ C > 0,
+    ∃ d > 0,
+      ∀ᶠ (W : ℕ) in Filter.atTop,
+        ∀ (n : ℕ) (hn : 2 ≤ n),
+          n ≤ W ^ 2 →
+            ∀ w ∈ bulk δ,
+              ∀ (k : Fin n) (l : ℕ),
+                (∀ a ∈ revisedCoreBlocks k, l ≤ ↑a ∧ ↑a + l < n) →
+                  MeasureTheory.Integrable (revisedCoreEvaluationNorm hn k w) (openMatrixLaw W n) ∧
+                    ∫ (X : BandMatrix W n), revisedCoreEvaluationNorm hn k w X ∂openMatrixLaw W n ≤
+                      C * √↑W * Real.exp (-(d / ↑W) * ↑l)
+NHBandPoisson.poisson_equation_6_8_all {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
+  ∃ C > 0,
+    ∃ d > 0,
+      ∀ᶠ (W : ℕ) in Filter.atTop,
+        ∀ (n : ℕ),
+          2 ≤ n →
+            n ≤ W ^ 2 →
+              ∀ w ∈ bulk δ,
+                ∀ (i : Site W n),
+                  revisedCoreEnd i.1 →
+                    ∀ (k : Fin n) (l : ℕ),
+                      (∀ b ∈ revisedCoreBlocks k, l ≤ openBlockDistance i.1 b) →
+                        have G := fun X => ‖revisedCoreInverseWindow i k (revisedCoreCompletion w X)‖;
+                        MeasureTheory.Integrable G (openMatrixLaw W n) ∧
+                          ∫ (X : BandMatrix W n), G X ∂openMatrixLaw W n ≤ C * √↑W * Real.exp (-(d / ↑W) * ↑l)
+NHBandPoisson.poisson_equation_6_9 {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
+  ∃ d > 0,
+    ∃ B ≥ 1,
+      ∀ᶠ (W : ℕ) in Filter.atTop,
+        ∀ (L : ℕ),
+          W ≤ L →
+            L ≤ W ^ 2 →
+              ∀ w ∈ bulk δ,
+                ∀ (n : ℕ) (hn : 2 ≤ n),
+                  n ≤ L →
+                    ∀ l ≤ n,
+                      have ε := Real.exp (-d * ↑l / ↑W);
+                      PoissonIntervalBound W n hn OpenAdjacent w l ε B ∧ PoissonIntervalBound W n hn Adjacent w l ε B
+NHBandPoisson.poisson_arc_ring_pair {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
+  ∃ d > 0,
+    ∃ B ≥ 1,
+      ∀ᶠ (W : ℕ) in Filter.atTop,
+        ∀ (L : ℕ) [inst : NeZero L],
+          W ≤ L →
+            L ≤ W ^ 2 →
+              ∀ w ∈ bulk δ,
+                ∀ (i : Site W L) (r : ℕ),
+                  1 ≤ r →
+                    3 * r ≤ L →
+                      have M := fun a => poissonArcMass Adjacent i a w;
+                      have F := fun X => M (i.1 - ↑r) X + M (i.1 + ↑r) X;
+                      have η := Real.exp (-d * ↑(r - 1) / ↑W);
+                      (matrixLaw W L) {X | 3 * η ^ 3 * M i.1 X < F X} ≤ ENNReal.ofReal (27 * B * (η ^ 3) ^ 3) ∧
+                        (matrixLaw W L) {X | 3 * η < F X} ≤ ENNReal.ofReal ((27 * B + revisedCoreMoment) * η ^ 3)
+NHBandPoisson.poisson_arc_open_pair {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
+  ∃ C > 0,
+    ∃ d > 0,
+      ∀ᶠ (W : ℕ) in Filter.atTop,
+        ∀ (L : ℕ),
+          2 ≤ L →
+            L ≤ W ^ 2 →
+              ∀ w ∈ bulk δ,
+                ∀ (i : Site W L) (a b : Fin L),
+                  ∀ r ≤ openBlockDistance i.1 a,
+                    r ≤ openBlockDistance i.1 b →
+                      have F := fun X => poissonArcMass OpenAdjacent i a w X + poissonArcMass OpenAdjacent i b w X;
+                      MeasureTheory.Integrable F (openMatrixLaw W L) ∧
+                        ∫ (X : BandMatrix W L), F X ∂openMatrixLaw W L ≤ C * Real.exp (-d * ↑r / ↑W)
+NHBandPoisson.expanded_physical_limit_iff.{u_1} {ι : Type u_1} {l : Filter ι} {N W : ι → ℕ} {δ : ℝ} [l.NeBot]
+  (hδ : 0 < δ) (hδ' : δ < 1) (hN : Filter.Tendsto N l Filter.atTop) (hw : ∀ᶠ (i : ι) in l, 1 ≤ W i ∧ W i ∣ N i)
+  (h : (fun i => ↑(W i)) =o[l] fun i => √↑(N i)) {z : ι → ℂ} (hz : ∀ᶠ (i : ι) in l, z i ∈ bulk δ)
+  {μ : MeasureTheory.ProbabilityMeasure PlanarVagueMeasure} :
+  Filter.Tendsto (fun i => scaledBandSpectralPointProcessLaw (matrixLaw (W i) (N i / W i)) (√↑(N i)) (z i)) l (nhds μ) ↔
+    ∃ p, Filter.Tendsto (fun i => bulkMeanDensityLimit (W i) (z i)) l (nhds ↑p) ∧ μ = proportionalPlanarPoissonLaw p
+NHBandPoisson.poisson_equation_6_8_fixed {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
+  ∃ m,
+    2 ≤ m ∧
+      ∃ C > 0,
+        ∃ d > 0,
+          ∀ᶠ (W : ℕ) in Filter.atTop,
+            ∀ (n : ℕ),
+              m ≤ n →
+                n ≤ W ^ 2 →
+                  ∀ w ∈ bulk δ,
+                    ∀ (i : Site W n),
+                      revisedCoreEnd i.1 →
+                        ∀ (k : Fin n) (l : ℕ),
+                          (∀ a ∈ revisedCoreBlocks k, l ≤ openBlockDistance i.1 a) →
+                            have F := fun X => ‖revisedCoreInverseWindow i k (revisedCoreCompletion w X)‖;
+                            MeasureTheory.Integrable F (openMatrixLaw W n) ∧
+                              ∫ (X : BandMatrix W n), F X ∂openMatrixLaw W n ≤ C * √↑W * Real.exp (-(d / ↑W) * ↑l)
+NHBandPoisson.poisson_equation_6_7_fixed {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
+  ∃ m,
+    2 ≤ m ∧
+      ∃ C > 0,
+        ∃ d > 0,
+          ∀ᶠ (W : ℕ) in Filter.atTop,
+            ∀ (n : ℕ),
+              m ≤ n →
+                n ≤ W ^ 2 →
+                  ∀ (hn : 2 ≤ n),
+                    ∀ w ∈ bulk δ,
+                      ∀ (k : Fin n) (r : ℕ),
+                        2 ≤ r →
+                          r ≤ ↑k →
+                            ↑k + r < n →
+                              MeasureTheory.Integrable (revisedCoreEvaluationNorm hn k w) (openMatrixLaw W n) ∧
+                                ∫ (X : BandMatrix W n), revisedCoreEvaluationNorm hn k w X ∂openMatrixLaw W n ≤
+                                  C * √↑W * Real.exp (-d * ↑r / ↑W)
+NHBandPoisson.expanded_physical_laplace_site_sup.{u_1} {ι : Type u_1} {l : Filter ι} {N W : ι → ℕ} {δ : ℝ} (hδ : 0 < δ)
+  (hδ' : δ < 1) (hN : Filter.Tendsto N l Filter.atTop) (hw : ∀ᶠ (i : ι) in l, 1 ≤ W i ∧ W i ∣ N i)
+  (h : (fun i => ↑(W i)) =o[l] fun i => √↑(N i)) {f : ℂ → ℝ} (hf : Measurable f)
+  (hb : Bornology.IsBounded (Function.support f)) (hf₀ : ∀ (w : ℂ), 0 ≤ f w) :
+  Filter.Tendsto
+    (fun i =>
+      ⨆ z,
+        |∫ (A : BandMatrix (W i) (N i / W i)),
+              Real.exp (-∑ j, f (↑√↑(N i) * (orderedEigenvalues A j - ↑z))) ∂matrixLaw (W i) (N i / W i) -
+            Real.exp (-(bulkMeanDensityLimit (W i) ↑z * ∫ (w : ℂ), 1 - Real.exp (-f w)))|)
+    l (nhds 0)
+NHBandPoisson.expanded_physical_counts_site_sup.{u_1} {I : Type} [Fintype I] {δ : ℝ} {ι : Type u_1} {l : Filter ι}
+  {N W : ι → ℕ} (hδ : 0 < δ) (hδ' : δ < 1) (hN : Filter.Tendsto N l Filter.atTop)
+  (hw : ∀ᶠ (i : ι) in l, 1 ≤ W i ∧ W i ∣ N i) (h : (fun i => ↑(W i)) =o[l] fun i => √↑(N i)) {B : I → Set ℂ}
+  (hB : ∀ (i : I), MeasurableSet (B i)) (hb : ∀ (i : I), Bornology.IsBounded (B i)) :
+  Filter.Tendsto (fun i => expandedPhysicalCountError δ (N i) (W i) B) l (nhds 0)
+NHBandPoisson.poisson_equation_4_4 {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
+  ∃ C > 0,
+    ∀ᶠ (W : ℕ) in Filter.atTop,
+      ∀ (n : ℕ),
+        2 ≤ n →
+          n ≤ W ^ 2 →
+            ∀ z ∈ bulk δ,
+              ∀ (i : Site W n) (j : Fin n),
+                have d := ↑(openBlockDistance i.1 j);
+                have S := openColumnLogRatio i j z;
+                have μ := openMatrixLaw W n;
+                (∀ p ∈ Set.Icc (1 / 4) (3 / 4),
+                    MeasureTheory.Integrable (fun X => Real.exp (-p * S X)) μ ∧
+                      ∫ (X : BandMatrix W n), Real.exp (-p * S X) ∂μ ≤ C * Real.exp (-d / (32 * ↑W))) ∧
+                  MeasureTheory.Integrable (fun X => Real.exp (S X / 2)) μ ∧
+                    ∫ (X : BandMatrix W n), Real.exp (S X / 2) ∂μ ≤ C * Real.exp (C * d / ↑W)
+NHBandPoisson.poisson_equation_4_4_reweighted {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
+  ∃ C > 0,
+    ∀ᶠ (W : ℕ) in Filter.atTop,
+      ∀ (n : ℕ),
+        0 < n →
+          n + 1 ≤ W ^ 2 →
+            ∀ q ∈ Set.Icc 0 (1 - δ),
+              ∀ (r j : Fin (n + 1)),
+                ∀ u ∈ Set.Icc 0 1,
+                  ∀ (b : Bool),
+                    have μ := growingDensityPinnedBranchTiltedMeasure W r b q u;
+                    BranchRatioBounds W r j C μ ∧
+                      BranchRatioBounds W r j C
+                        (μ.withDensity fun y => ENNReal.ofReal (Real.exp (-↑W * growingDensityIncrementTilt r q y * u)))
+NHBandPoisson.revisedCore_equation_6_7 {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
+  ∃ d > 0,
+    ∃ C > 0,
+      ∀ᶠ (W : ℕ) in Filter.atTop,
+        ∀ (n : ℕ),
+          W ≤ n →
+            n ≤ W ^ 2 →
+              ∀ (hn : 2 ≤ n),
+                ∀ w ∈ bulk δ,
+                  ∀ (k : Fin n) (r : ℕ),
+                    2 ≤ r →
+                      r ≤ ↑k →
+                        ↑k + r < n →
+                          MeasureTheory.Integrable (revisedCoreEvaluationNorm hn k w) (openMatrixLaw W n) ∧
+                            ∫ (X : BandMatrix W n), revisedCoreEvaluationNorm hn k w X ∂openMatrixLaw W n ≤
+                              C * √↑W * Real.exp (-d * ↑r / ↑W)
+NHBandPoisson.poisson_proposition_6_1 {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
+  ∃ C > 0,
+    ∃ R,
+      0 < R ∧
+        (∀ (W n : ℕ),
+            0 < W →
+              R * W ≤ W * n →
+                ∀ z ∈ bulk (δ / 2),
+                  ∫⁻ (X : BandMatrix W n),
+                        (boxTotalSpectralMark OpenAdjacent X z)⁻¹ ^ 2 ∂boxSigma (probeOpenSupport W n) z ≤
+                      ENNReal.ofReal C ∧
+                    finiteOpenDensity W n z ≤ ENNReal.ofReal C) ∧
+          ∀ (W n : ℕ),
+            0 < W →
+              C * ↑W ^ 2 * Real.log (2 * ↑W) ≤ ↑(W * n) → ∀ z ∈ bulk (δ / 2), finiteRingDensity W n z ≤ ENNReal.ofReal C
+NHBandPoisson.poisson_lemma6_2_moving {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) {W n : ℕ → ℕ} {z : ℕ → ℂ} {r : ℕ → ℝ}
+  (hball : ∀ᶠ (j : ℕ) in Filter.atTop, 0 < r j ∧ Metric.ball (z j) (r j) ⊆ bulk δ)
+  (h :
+    Filter.Tendsto W Filter.atTop Filter.atTop ∧
+        (∀ᶠ (j : ℕ) in Filter.atTop, W j ≤ n j ∧ n j ≤ W j ^ 2) ∧
+          Filter.Tendsto (fun j => r j * √↑(W j * n j)) Filter.atTop (nhds 0) ∨
+      (∀ᶠ (j : ℕ) in Filter.atTop, 0 < W j) ∧
+        Filter.Tendsto n Filter.atTop Filter.atTop ∧
+          Filter.Tendsto (fun j => r j * ↑(W j * n j)) Filter.atTop (nhds 0)) :
+  (∀ (j : ℕ),
+      MeasureTheory.Integrable (fun A => multipleHitCount ↑(eigenvalueCountIn A (Metric.ball (z j) (r j))))
+        (openMatrixLaw (W j) (n j))) ∧
+    (fun j =>
+        ∫ (A : BandMatrix (W j) (n j)),
+          multipleHitCount ↑(eigenvalueCountIn A (Metric.ball (z j) (r j))) ∂openMatrixLaw (W j) (n j)) =o[Filter.atTop]
+      fun j => ↑(W j * n j) * (Real.pi * r j ^ 2)
+NHBandPoisson.revisedCore_exponential_6_4 (δ : ℝ) :
+  0 < δ →
+    δ < 1 →
+      ∃ d > 0,
+        ∃ C ≥ 0,
+          ∀ (W L r n s : ℕ),
+            1 ≤ W →
+              L ≤ W ^ 2 →
+                ∀ (h : s + n ≤ L) (i : Site W n),
+                  3 * r ≤ ↑i.1 →
+                    ↑i.1 + 3 * r < n →
+                      ∀ w ∈ bulk δ,
+                        have e := boxIntervalSiteEmbedding W s h;
+                        have F := fun X Q =>
+                          ‖revisedCoreWindow i.1 (revisedCoreColumn X w (e i) ∘ ⇑e - revisedCoreColumn Q w i)‖;
+                        have Fper := fun X => F X (Matrix.submatrix (cutPeriodicWrap X) ⇑e ⇑e);
+                        have Fop := fun X => F X (Matrix.submatrix X ⇑e ⇑e);
+                        have R := C * Real.exp (-d * ↑r / ↑W);
+                        (MeasureTheory.Integrable Fper (matrixLaw W L) ∧
+                            (∫ (X : BandMatrix W L), Fper X ∂matrixLaw W L) / √↑W ≤ R) ∧
+                          MeasureTheory.Integrable Fop (openMatrixLaw W L) ∧
+                            (∫ (X : BandMatrix W L), Fop X ∂openMatrixLaw W L) / √↑W ≤ R
+NHBandPoisson.revisedCore_equation_6_8 {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
+  ∃ C > 0,
+    ∃ d > 0,
+      ∀ᶠ (W : ℕ) in Filter.atTop,
+        ∀ (n : ℕ),
+          W ≤ n →
+            n ≤ W ^ 2 →
+              ∀ w ∈ bulk δ,
+                ∀ (i : Site W n),
+                  revisedCoreEnd i.1 →
+                    ∀ (k : Fin n) (l : ℕ),
+                      (∀ a ∈ revisedCoreBlocks k, l ≤ openBlockDistance i.1 a) →
+                        MeasureTheory.Integrable (fun X => ‖revisedCoreInverseWindow i k (revisedCoreCompletion w X)‖)
+                            (openMatrixLaw W n) ∧
+                          ∫ (X : BandMatrix W n),
+                              ‖revisedCoreInverseWindow i k (revisedCoreCompletion w X)‖ ∂openMatrixLaw W n ≤
+                            C * √↑W * Real.exp (-(d / ↑W) * ↑l)
+NHBandPoisson.revisedCore_equation_6_4_wrapped (δ : ℝ) :
+  0 < δ →
+    δ < 1 →
+      ∃ d > 0,
+        ∃ C ≥ 0,
+          ∀ (K : ℕ),
+            ∃ B ≥ 0,
+              ∀ (W L r n : ℕ),
+                1 ≤ W →
+                  L ≤ W ^ 2 →
+                    W ≤ r →
+                      ∀ (s : Fin L) (hn : n ≤ L) (i : Site W n),
+                        3 * r ≤ ↑i.1 →
+                          ↑i.1 + 3 * r < n →
+                            ∀ w ∈ bulk δ,
+                              have e := revisedCoreWrappedEmbedding W s hn;
+                              have F := fun X =>
+                                ‖revisedCoreWindow i.1
+                                    (revisedCoreColumn X w (e i) ∘ ⇑e -
+                                      revisedCoreColumn (cutPeriodicWrap (Matrix.submatrix X ⇑e ⇑e)) w i)‖;
+                              MeasureTheory.Integrable F (matrixLaw W L) ∧
+                                (∫ (X : BandMatrix W L), F X ∂matrixLaw W L) / √↑W ≤
+                                  C * Real.exp (-d * ↑r / ↑W) + B / ↑W ^ K
+NHBandPoisson.revisedCore_equation_6_4 (δ : ℝ) :
+  0 < δ →
+    δ < 1 →
+      ∃ d > 0,
+        ∃ C ≥ 0,
+          ∀ (K : ℕ),
+            ∃ B ≥ 0,
+              ∀ (W L r n s : ℕ),
+                1 ≤ W →
+                  L ≤ W ^ 2 →
+                    W ≤ r →
+                      ∀ (h : s + n ≤ L) (i : Site W n),
+                        3 * r ≤ ↑i.1 →
+                          ↑i.1 + 3 * r < n →
+                            ∀ w ∈ bulk δ,
+                              have e := boxIntervalSiteEmbedding W s h;
+                              have F := fun X Q =>
+                                ‖revisedCoreWindow i.1 (revisedCoreColumn X w (e i) ∘ ⇑e - revisedCoreColumn Q w i)‖;
+                              have Fper := fun X => F X (Matrix.submatrix (cutPeriodicWrap X) ⇑e ⇑e);
+                              have Fop := fun X => F X (Matrix.submatrix X ⇑e ⇑e);
+                              have R := C * Real.exp (-d * ↑r / ↑W) + B / ↑W ^ K;
+                              (MeasureTheory.Integrable Fper (matrixLaw W L) ∧
+                                  (∫ (X : BandMatrix W L), Fper X ∂matrixLaw W L) / √↑W ≤ R) ∧
+                                MeasureTheory.Integrable Fop (openMatrixLaw W L) ∧
+                                  (∫ (X : BandMatrix W L), Fop X ∂openMatrixLaw W L) / √↑W ≤ R
+NHBandPoisson.direction_column_max {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
+  ∃ c ∈ Set.Ioc 0 1,
+    ∀ (K : ℕ),
+      ∀ᶠ (W : ℕ) in Filter.atTop,
+        ∀ (n : ℕ),
+          W ≤ n →
+            n ≤ W ^ 2 →
+              ∀ w ∈ bulk δ,
+                ∀ (i : Site W n),
+                  (matrixLaw W n) {X | ∃ a, 1 - c < periodicColumnEnergy w (revisedCoreColumn X w i) a} ≤
+                      ENNReal.ofReal (1 / ↑W ^ K) ∧
+                    (openMatrixLaw W n) {X | ∃ a, 1 - c < directionEnergy w (revisedCoreOpenWindow i a w X)} ≤
+                      ENNReal.ofReal (1 / ↑W ^ K)
+'NHBandPoisson.expanded_balanced_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.exists_expandedPartition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_disk_moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_density_counts_unfolded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expandedFarColumn_equation_7_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.tendsto_expandedPartition_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_equation_7_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_laplace_Y' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_bad_marks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_misses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_disk_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_laplace_X' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_laplace_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_count_means' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_uniform_laplace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_theorem1_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_theorem3_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_lemma5_1_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_lemma5_1_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_lemma5_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.ExpandedPoisson.equation_7_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_lemma7_1_quantitative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_lemma7_1_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_equation_7_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_lemma8_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_column_source_gaussian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_column_source_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.ae_poisson_column_source_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_section_4_1_tails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_open_source_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_open_window_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_section_4_1_column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_column_source_conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.ae_poisson_column_source_conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_column_source_le_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.ExpandedPoisson.M_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.ExpandedPoisson.U_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.ExpandedPoisson.equation_7_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.ExpandedPoisson.derivative_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.ExpandedPoisson.derivative_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_proposition_6_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_column_overlap_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_lemma6_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_lemma6_2_moving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_lemma6_2_mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_lemma6_2_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.revisedCore_exponential_6_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.revisedCore_exponential_6_4_wrapped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.revisedCore_exponential_6_4_principal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_cut_miss_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_column_estimates_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.revisedCore_endpoint_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.revisedCore_endpoint_column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.revisedCore_equation_6_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.revisedCore_equation_6_4_wrapped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.revisedCore_equation_6_4_principal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.direction_conditional_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.direction_conditional_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.direction_conditional_ring_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.direction_conditional_open_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_equation_4_4_reweighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.revisedCore_equation_6_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.revisedCore_interval_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.direction_ring_C2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_equation_B_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_section_4_1_drift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_ratio_prefactor_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_equation_4_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_lemma7_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.direction_ring_C1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.direction_open_C1_resolvent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.direction_open_C2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.direction_ring_C2_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.RevisedRing.right_eigenline_regularity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.open_right_eigenline_regularity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.open_left_eigenline_regularity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.direction_projective_laws' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.direction_column_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.revisedCore_equation_6_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expandedPropositionC_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_column_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_mean_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_mean_limit_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_poisson_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.ExpandedPoissonTheorem.eqOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_uniform_laplace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_laplace_site_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_process_site_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_counts_site_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_theorem1_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_theorem1_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_full_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_full_range_laplace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_count_couplings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_count_wasserstein' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_uniform_process' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_uniform_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_rectangle_count_wasserstein' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_theorem1_8c' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_corollary16_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_count_joint_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_count_joint_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_window_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_joint_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_disk_comparison_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_physical_disk_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_physical_window_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_physical_joint_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_borel_laplace_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_uniform_borel_laplace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_borel_laplace_site_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expandedPoissonRegionLaw_eq_readout' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.countWassersteinOne_membership_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.tendsto_countWassersteinOne_scaled_membership' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.scaledBand_poissonCountWasserstein_borel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_disjoint_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_borel_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_borel_counts_site_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_disjoint_counts_site_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_process_site_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_partition_poisson_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_fixed_interior_score_tolerance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_equation_B_7_tolerance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_section_4_1_drift_tolerance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_section_4_1_mixture_drift_tolerance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.probe_mixture_shift_tolerance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_marginal_log_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_ratio_sharp_mgf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_ratio_log_mgf_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_ratio_sharp_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_ratio_sharp_in_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_ratio_sharp_log_tail_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_inverse_column_ratio_moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_inverse_column_ratio_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_section_4_1_column_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_sharp_transfer_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_sharp_transfer_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.direction_column_fixed_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_completed_block_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_equation_6_8_two_terms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_equation_6_8_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_evaluation_of_end_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_equation_6_7_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_equation_6_7_two_terms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_column_end_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_column_layer_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_column_end_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_moving_process_means' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_moving_site_process' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_moving_law_relation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_moving_observable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_moving_laplace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_physical_laplace_site_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_physical_mean_site_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.scaledBand_poissonCountWasserstein_moving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_physical_counts_site_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_proportional_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_physical_limit_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.expanded_physical_cluster_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_short_gibbs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_short_dilation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_ordinary_moment_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_short_ordinary_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.PoissonShortDirection.detMass_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.DirectionSpectrum.short_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_short_change_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_short_refresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_short_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_short_mean_of_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_short_window_of_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_completed_moment_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_short_completed_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_short_completed_column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_equation_6_8_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_equation_6_8_all_two_terms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_window_end_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_equation_6_7_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_equation_6_7_all_two_terms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_absorb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_absolute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_ring_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_ring_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_target' depends on axioms: [Classical.choice]
+'NHBandPoisson.poisson_arc_evaluate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_equation_6_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_observable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_action' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_actions_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_open_pair_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_open_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_end_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_propagate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_actions_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.measurable_poissonArcMass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poissonArcMass_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poissonArcMass_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_source_rpow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_source_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_source_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NHBandPoisson.poisson_arc_source_tail' depends on axioms: [propext, Classical.choice, Quot.sound]

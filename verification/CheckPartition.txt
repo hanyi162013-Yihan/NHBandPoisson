@@ -1,0 +1,64 @@
+Both proofs have identical statements for NHBandPoisson.expanded_partition_theorem1_3.
+Traversed 13795 declarations before reaching external library boundaries.
+Verified dependency on NHBandPoisson.expanded_partition_uniform_laplace
+Verified dependency on NHBandPoisson.exists_expandedPartition
+Verified dependency on NHBandPoisson.expanded_partition_disk_moments
+Verified dependency on NHBandPoisson.expanded_partition_laplace_Y
+Verified dependency on NHBandPoisson.expanded_partition_disk_comparison
+Verified dependency on NHBandPoisson.expanded_partition_bad_marks
+Verified dependency on NHBandPoisson.expanded_partition_misses
+Verified dependency on NHBandPoisson.expanded_partition_columns
+Verified dependency on NHBandPoisson.revisedCore_exponential_leaf
+Verified dependency on NHBandPoisson.expandedFarColumn_leaf_mean
+Verified dependency on NHBandPoisson.expanded_partition_count_means
+Verified dependency on NHBandPoisson.poisson_equation_4_4
+Verified dependency on NHBandPoisson.poisson_column_ratio_gain
+Verified dependency on NHBandPoisson.probeRatioGoodSet_all
+Verified dependency on NHBandPoisson.probeTiltTest_half_mass
+Verified dependency on NHBandPoisson.poisson_ratio_prefactor_all
+No dependency on NHBandPoisson.expanded_theorem1_3
+No dependency on NHBandPoisson.expanded_poisson_theorem
+No dependency on NHBandPoisson.poisson_counts_site_sup
+No dependency on NHBandPoisson.poisson_laplace_site_sup
+No dependency on NHBandPoisson.poisson_process_site_limit
+No dependency on NHBandPoisson.poisson_full_range_laplace
+No dependency on NHBandPoisson.poisson_column_laplace
+No dependency on NHBandPoisson.poissonFullRangeLaplace_of_near
+No dependency on NHBandPoisson.poisson_expanded_laplace_of_path_estimates
+No dependency on NHBandPoisson.theorem1_4
+No dependency on NHBandPoisson.theorem1_4_v64
+Axioms of NHBandPoisson.expanded_partition_theorem1_3 are [propext, Classical.choice, Quot.sound].
+Both proofs have identical statements for NHBandPoisson.expanded_partition_poisson_theorem.
+Traversed 13893 declarations before reaching external library boundaries.
+Verified dependency on NHBandPoisson.expanded_partition_theorem1_3
+Verified dependency on NHBandPoisson.expanded_borel_laplace_site_sup
+Verified dependency on NHBandPoisson.expanded_borel_counts_site_sup
+Verified dependency on NHBandPoisson.expanded_partition_process_site_limit
+Verified dependency on NHBandPoisson.expanded_partition_uniform_laplace
+Verified dependency on NHBandPoisson.exists_expandedPartition
+Verified dependency on NHBandPoisson.expanded_partition_disk_moments
+Verified dependency on NHBandPoisson.expanded_partition_laplace_Y
+Verified dependency on NHBandPoisson.expanded_partition_disk_comparison
+Verified dependency on NHBandPoisson.expanded_partition_bad_marks
+Verified dependency on NHBandPoisson.expanded_partition_misses
+Verified dependency on NHBandPoisson.expanded_partition_columns
+Verified dependency on NHBandPoisson.revisedCore_exponential_leaf
+Verified dependency on NHBandPoisson.expandedFarColumn_leaf_mean
+Verified dependency on NHBandPoisson.expanded_partition_count_means
+Verified dependency on NHBandPoisson.poisson_equation_4_4
+Verified dependency on NHBandPoisson.poisson_column_ratio_gain
+Verified dependency on NHBandPoisson.probeRatioGoodSet_all
+Verified dependency on NHBandPoisson.probeTiltTest_half_mass
+Verified dependency on NHBandPoisson.poisson_ratio_prefactor_all
+No dependency on NHBandPoisson.expanded_theorem1_3
+No dependency on NHBandPoisson.expanded_poisson_theorem
+No dependency on NHBandPoisson.poisson_counts_site_sup
+No dependency on NHBandPoisson.poisson_laplace_site_sup
+No dependency on NHBandPoisson.poisson_process_site_limit
+No dependency on NHBandPoisson.poisson_full_range_laplace
+No dependency on NHBandPoisson.poisson_column_laplace
+No dependency on NHBandPoisson.poissonFullRangeLaplace_of_near
+No dependency on NHBandPoisson.poisson_expanded_laplace_of_path_estimates
+No dependency on NHBandPoisson.theorem1_4
+No dependency on NHBandPoisson.theorem1_4_v64
+Axioms of NHBandPoisson.expanded_partition_poisson_theorem are [propext, Classical.choice, Quot.sound].
